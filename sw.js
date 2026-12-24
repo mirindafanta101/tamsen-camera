@@ -1,6 +1,6 @@
 // ใช้ของใหม่จากเน็ตก่อนเสมอ ถ้าไม่มีเน็ตจึงใช้ของที่เก็บไว้
-const CACHE = 'tamsen-2';
-const FILES = ['./', 'index.html', 'style.css?v=7', 'common.js?v=7', 'app.js?v=7', 'manifest.webmanifest', 'icons/icon-192.png'];
+const CACHE = 'tamsen-3';
+const FILES = ['./', 'index.html', 'style.css?v=13', 'common.js?v=13', 'engine.js?v=13', 'looks.js?v=13', 'editor.js?v=13', 'app.js?v=13', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('tamsen-') && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

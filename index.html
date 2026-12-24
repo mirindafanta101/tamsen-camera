@@ -10,8 +10,8 @@
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Charm:wght@700&family=Chonburi&family=Itim&display=swap">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body class="app">
 <main id="phone">
@@ -76,17 +76,21 @@
   <section id="v-edit" class="view dark" aria-labelledby="h-edit" hidden>
     <h1 id="h-edit" class="sr" tabindex="-1">แต่งภาพ</h1>
     <div class="bar"><button class="tool" id="edBack" data-i="close"><span>ปิด</span></button><button class="tool" id="undo" data-i="undo"><span>ย้อนกลับ</span></button><button class="tool" id="redo" data-i="redo"><span>ทำซ้ำ</span></button><button class="tool" id="cmp" data-i="compare" aria-label="กดค้างเพื่อดูก่อนแต่ง"><span>ค้างดูเดิม</span></button><button class="btn main" id="edSave">บันทึก</button></div>
-    <div class="pic"><canvas id="edCv" role="img" aria-label="ภาพที่กำลังแต่ง" aria-describedby="edHint"></canvas><span id="looking" hidden>ก่อนแต่ง</span></div>
+    <div class="pic"><canvas id="edCv" role="img" aria-label="ภาพที่กำลังแต่ง" aria-describedby="edHint"></canvas><span id="looking" hidden>ก่อนแต่ง</span><i id="ring" hidden></i><svg id="curve" viewBox="-12 -12 279 279" aria-hidden="true" hidden></svg></div>
     <p id="edHint"></p>
     <div id="panel"></div>
-    <nav id="edTabs" class="tabs" aria-label="เครื่องมือแต่งภาพ"><button data-t="preset" id="tab-preset" data-i="blend"><span>แบบร่าง</span></button><button data-t="adj" id="tab-adj" data-i="sliders"><span>ปรับเอง</span></button><button data-t="crop" id="tab-crop" data-i="crop"><span>ครอป</span></button></nav>
+    <nav id="edTabs" class="tabs" aria-label="เครื่องมือแต่งภาพ"><button data-t="preset" id="tab-preset" data-i="blend"><span>แบบร่าง</span></button><button data-t="adj" id="tab-adj" data-i="sliders"><span>ปรับเอง</span></button><button data-t="face" id="tab-face" data-i="skn"><span>หน้าสวย</span></button><button data-t="deco" id="tab-deco" data-i="text"><span>ตกแต่ง</span></button><button data-t="crop" id="tab-crop" data-i="crop"><span>ครอป</span></button></nav>
   </section>
 
   <nav id="tabs" class="tabs" aria-label="เมนูหลัก"><button data-v="home" id="nav-home" data-i="grid"><span>ตัวอย่าง</span></button><button data-v="cam" id="nav-cam" aria-label="เปิดกล้อง"><i data-i="camera"></i></button><button data-v="gal" id="nav-gal" data-i="photos"><span>คลังภาพ</span></button></nav>
 </main>
 <input type="file" id="pick" class="sr" accept="image/*" multiple tabindex="-1" aria-label="เลือกรูปจากมือถือ">
+<input type="file" id="pickLook" class="sr" multiple tabindex="-1" aria-label="เลือกไฟล์พรีเซ็ต">
 <dialog id="sheet" aria-labelledby="shName"></dialog>
-<script src="common.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="common.js?v=13"></script>
+<script src="engine.js?v=13"></script>
+<script src="looks.js?v=13"></script>
+<script src="editor.js?v=13"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

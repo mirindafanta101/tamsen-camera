@@ -195,20 +195,38 @@ body.app #toast{top:calc(74px + env(safe-area-inset-top))}
 .pic img,.pic canvas{max-width:100%;max-height:100%;object-fit:contain;min-height:0;border-radius:4px}
 
 /* แต่งภาพ */
-#panel{flex:none;height:212px;padding:6px 0 12px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#panel{flex:none;height:222px;padding:4px 0 8px;display:flex;flex-direction:column;justify-content:center;gap:4px}
 .presets{display:flex;gap:12px;align-items:flex-start;padding:3px 16px}
 .presets button{flex:none;width:80px;font-size:14px;line-height:1.35;color:var(--soft-room)}
-.presets canvas{width:80px;height:92px;object-fit:cover;border-radius:var(--r-s);display:block;margin-bottom:6px}
+.presets i{width:80px;height:72px;border-radius:var(--r-s);background:var(--panel);display:grid;place-items:center;color:var(--on-room);margin-bottom:6px}
+.segs{display:flex;gap:4px;padding:0 12px;flex:none}
+.segs button{flex:none;min-width:48px;min-height:44px;padding:0 12px;font-size:15px;font-weight:500;color:var(--soft-room);white-space:nowrap;position:relative;border-radius:var(--r-m)}
+.segs [aria-pressed=true]{color:var(--on-room);font-weight:700}
+.segs [aria-pressed=true]::after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:2px;background:var(--on-room)}
+.segs .on::before{content:"";position:absolute;right:4px;top:10px;width:6px;height:6px;border-radius:50%;background:#ff7d66}
+.knobs hr{flex:none;width:1px;height:32px;margin:8px 4px;border:0;background:var(--panel-hi)}
+.knob .dot{width:28px;height:28px;max-width:none;border:2px solid #fff;border-radius:50%}
+.knob [style*=font-family]{font-size:18px}
+.knob .fr{width:24px;height:28px;border:3px solid #fff;border-radius:0;background:#8d7d79}
+.knob .fr-none{border:2px dashed var(--soft-room);background:none}.knob .fr-black{border-color:#000;outline:1px solid var(--soft-room)}.knob .fr-polaroid{border-bottom-width:9px}.knob .fr-film{border-width:5px 0;border-style:dotted}.knob .fr-round{border-radius:9px}.knob .fr-square{width:28px;border-width:3px 7px}.knob .fr-story{width:20px;height:32px;border-width:8px 2px}.knob .fr-line{border:0;outline:1.500px solid #fff;outline-offset:-5px}
+#v-edit .pic{overflow:hidden}
+#ring{position:absolute;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #0009,inset 0 0 0 1px #0009;pointer-events:none}
+#curve{position:absolute;left:14px;bottom:10px;width:min(210px,52%);touch-action:none;cursor:grab}
+#curve .bg{fill:#141010c9}#curve .gl{stroke:#ffffff38;fill:none}#curve .ln{fill:none;stroke-width:4}#curve circle{stroke-width:4}
+input.hue::-webkit-slider-runnable-track{background:var(--hue)!important}input.hue::-moz-range-track{background:var(--hue)!important}
+.ask label{font-weight:600}.ask textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;font-size:17px;padding:10px 12px;border:1px solid #958581;border-radius:var(--r-m);resize:none;color:inherit;background:var(--paper)}
+.ask form p{margin:8px 0 16px;font-size:14px;color:var(--soft)}
+.presets canvas{width:80px;height:72px;object-fit:cover;border-radius:var(--r-s);display:block;margin-bottom:6px}
 .presets [aria-pressed=true]{color:var(--on-room);font-weight:600}
 .presets [aria-pressed=true] canvas{box-shadow:0 0 0 3px var(--on-room)}
 .presets small{display:block;color:#ffb8aa;font-size:13px;font-weight:500}
-.tip{margin:0;min-height:52px;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--soft-room);padding:0 16px}
-.dial{display:grid;grid-template-columns:auto 1fr 52px;align-items:center;gap:14px;padding:0 20px;min-height:52px}
+.tip{margin:0;min-height:44px;display:grid;place-items:center;text-align:center;font-size:14px;color:var(--soft-room);padding:0 16px}
+.dial{display:grid;grid-template-columns:auto 1fr 52px;align-items:center;gap:14px;padding:0 20px;min-height:44px}
 .dial label{font-weight:600;font-size:15px}
 .dial output{order:1;text-align:right;font-size:20px;font-weight:700}
 .knobs{display:flex;gap:4px;padding:4px 12px}
 .knob{flex:none;min-width:72px;padding:0 4px;display:grid;justify-items:center;gap:6px;font-size:13px;line-height:1.4;color:var(--soft-room);white-space:nowrap;border-radius:var(--r-m)}
-.knob i{width:56px;height:56px;border-radius:50%;background:var(--panel);display:grid;place-items:center;color:var(--on-room);font-style:normal}
+.knob i{width:48px;height:48px;border-radius:50%;background:var(--panel);display:grid;place-items:center;color:var(--on-room);font-style:normal}
 .knob b{font-size:17px}
 .knob em{display:block;height:24px;max-width:30px;border:2px solid currentColor;border-radius:3px}
 .knob.set i{box-shadow:inset 0 0 0 2px #ff7d66}
@@ -226,7 +244,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;heigh
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--fillc);border:0;box-shadow:0 1px 4px #0005}
 
 /* จอเตี้ยและแนวนอน */
-@media(max-height:700px){#strip button{width:44px;height:58px}#tilt span{display:none}.shoot{padding-block:4px 10px}#shutter{width:64px;height:64px}#panel{height:184px;padding-bottom:6px;gap:4px}.presets canvas{height:72px}.knob i{height:48px;width:48px}}
+@media(max-height:700px){#strip button{width:44px;height:58px}#tilt span{display:none}.shoot{padding-block:4px 10px}#shutter{width:64px;height:64px}#panel{height:202px;padding:0 0 4px;gap:2px}.presets canvas,.presets i{height:58px}}
 
 @media(max-height:500px) and (orientation:landscape){
   #phone{max-width:none}

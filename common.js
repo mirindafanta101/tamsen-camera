@@ -18,6 +18,11 @@ const PATHS = {
   wand: 'M4 20L15 9M13 7l4 4M18 3v4M16 5h4M7 4v3M5.500 5.500h3M19 14v3M17.500 15.500h3', exp: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',
   con: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M12 8h7.500M12 12h9M12 16h7.500', tmp: 'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v8', sat: 'M12 3q7 8 7 12a7 7 0 0 1-14 0q0-4 7-12z',
   fade: 'M4 6h16M4 10h12M4 14h8M4 18h4', shp: 'M12 4l9 16H3zM12 4v16', vig: 'M4 5h16v14H4zM12 16a5 4 0 1 0 0-8 5 4 0 0 0 0 8z', grn: 'M6 6h.01M12 5h.01M18 7h.01M8 11h.01M15 11h.01M5 16h.01M11 17h.01M18 16h.01M13 21h.01',
+  hig: 'M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2', shd: 'M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z', wht: 'M5 5h14v14H5zM9 12h6M12 9v6', blk: 'M5 5h14v14H5zM9 12h6', dhz: 'M3 8q4-4 9 0t9 0M3 13q4-4 9 0t9 0M3 18q4-4 9 0t9 0',
+  tnt: 'M9 14a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM15 20a5 5 0 1 0 0-10 5 5 0 0 0 0 10z', vib: 'M12 3l2.500 6.500L21 12l-6.500 2.500L12 21l-2.500-6.500L3 12l6.500-2.500z', sth: 'M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10zM17 4v4M15 6h4', sta: 'M4 19h16M6 19v-4M11 19v-8M16 19V6', hth: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2', hta: 'M4 19h16M6 19V6M11 19v-8M16 19v-4',
+  clr: 'M3 19l6-11 4 7 3-5 5 9z', nr: 'M4 12q2-7 4 0t4 0h8', glw: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', bok: 'M12 12a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM5 20q1-6 7-6t7 6M3 6h1M3 11h1M20 6h1M20 11h1', bks: 'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5', lek: 'M3 3l8 18M3 3l14 13M3 3l18 6', dst: 'M5 5l3 2M14 4v3M18 10l-2 2M7 13q2 0 2 3M15 16l4 3M4 19h2',
+  skn: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.500 10h.01M15.500 10h.01M8.500 15q3.500 3 7 0', wtn: 'M12 3l1.800 5.200L19 10l-5.200 1.800L12 17l-1.800-5.200L5 10l5.200-1.800zM18 16v4M16 18h4', rsy: 'M12 20S4 15 4 9.500A4 4 0 0 1 12 8a4 4 0 0 1 8 1.500C20 15 12 20 12 20z',
+  heal: 'M8 3l13 13-5 5L3 8zM10 10h.01M14 14h.01M10 14h.01M14 10h.01', push: 'M3 12h7M7 8l4 4-4 4M21 12h-7M17 8l-4 4 4 4', eye: 'M2 12q10-14 20 0-10 14-20 0zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5', text: 'M5 5h14M12 5v15M9 20h6',
   reset: 'M4 12a8 8 0 1 0 3-6L4 8M4 3v5h5', save: 'M6 3h12v18l-6-5-6 5z', zoom: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21M8 10.500h5M10.500 8v5', level: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', plus: 'M12 5v14M5 12h14',
 };
 const icon = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
@@ -132,24 +137,6 @@ const angleName = p => p <= -60 ? 'มุมจากด้านบน' : p < -
 const shotName = t => t.pose === 'plate' ? 'วัตถุ' : t.h > 190 ? 'ใบหน้า' : t.h > 100 ? 'ครึ่งตัว' : 'เต็มตัว';
 const pitchText = p => p === 0 ? 'ตั้งตรง 0°' : (p > 0 ? 'เงย ' : 'ก้ม ') + Math.abs(p) + '°';
 
-/* ---------- แบบแต่งภาพ ---------- */
-const SLIDERS = [['exp', 'แสง', -100, 100], ['con', 'คอนทราสต์', -100, 100], ['tmp', 'อุณหภูมิสี', -100, 100], ['sat', 'ความสดสี', -100, 100], ['fade', 'ความซีด', 0, 100], ['shp', 'ความคม', 0, 100], ['vig', 'ขอบมืด', 0, 100], ['grn', 'เกรน', 0, 100]];
-const ZERO = { exp: 0, con: 0, tmp: 0, sat: 0, fade: 0, shp: 0, vig: 0, grn: 0 };
-const PRESETS = [
-  ['none', 'ต้นฉบับ', {}],
-  ['warmcafe', 'คาเฟ่อุ่น', { exp: 8, con: -6, tmp: 26, sat: -6, fade: 22 }],
-  ['softskin', 'ผิวนวล', { exp: 16, con: -14, tmp: 8, sat: -4, fade: 12 }],
-  ['film', 'ฟิล์มเก่า', { con: 10, tmp: 14, sat: -22, fade: 40, grn: 42, vig: 22 }],
-  ['city', 'เมืองเย็น', { con: 20, tmp: -24, sat: -14, shp: 25, vig: 20 }],
-  ['sea', 'ทะเลใส', { exp: 12, con: 8, tmp: -10, sat: 24, shp: 15 }],
-  ['tasty', 'น่ากิน', { exp: 10, con: 12, tmp: 14, sat: 26, shp: 30 }],
-  ['mag', 'นิตยสาร', { con: 28, sat: -10, shp: 25, vig: 14 }],
-  ['sunset', 'เย็นย่ำ', { exp: -4, con: 8, tmp: 38, sat: 14, vig: 18 }],
-  ['mono', 'ขาวดำ', { con: 22, sat: -100, grn: 18 }],
-  ['clean', 'ใสสะอาด', { exp: 18, con: 4, sat: 6, shp: 10 }],
-].map(([id, n, v]) => ({ id, n, v: { ...ZERO, ...v } }));
-const presetName = id => id === 'tone' ? 'โทนจากแม่แบบ' : PRESETS.find(p => p.id === id)?.n || 'ต้นฉบับ';
-
 /* ---------- แม่แบบเริ่มต้น ---------- */
 // ชื่อ, แนว, ท่า, x%, y%, สูง%, ก้ม/เงย, สัดส่วน, แบบแต่ง, กลับด้าน, คำแนะนำ
 const SEED = [
@@ -191,59 +178,6 @@ async function ensureSeed() {
 const ORDER = (a, b) => b.at - a.at;
 
 /* ---------- ประมวลผลภาพ (ทำในเครื่องทั้งหมด) ---------- */
-// กรอบครอปในพิกเซลของรูปจริง และระยะที่เลื่อนได้ (mx,my) จากกึ่งกลาง
-function cropBox(img, c) {
-  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, turned = c.rot % 180 !== 0, W = turned ? ih : iw, H = turned ? iw : ih;
-  let w = W, h = H;
-  if (c.ratio !== 'free') {
-    const r = 300 / RATIOS[c.ratio];
-    if (w / h > r) w = h * r; else h = w / r;
-  }
-  w /= c.z || 1; h /= c.z || 1;
-  return { iw, ih, w, h, mx: (W - w) / 2, my: (H - h) / 2 };
-}
-function renderPhoto(img, edit, max) {
-  const v = edit.v, c = edit.crop, { iw, ih, w, h, mx, my } = cropBox(img, c);
-  const k = Math.min(1, max / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
-  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
-  const g = cv.getContext('2d', { willReadFrequently: true }), a = c.ang * Math.PI / 180, s = Math.abs(Math.sin(a)), z = Math.cos(a) + Math.max(ch / cw, cw / ch) * s;
-  g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
-  g.translate(cw / 2, ch / 2); g.rotate(a); g.scale(c.flip ? -z : z, z); g.translate(-(c.ox || 0) * mx * k, -(c.oy || 0) * my * k); g.rotate(c.rot * Math.PI / 180);
-  g.drawImage(img, -iw * k / 2, -ih * k / 2, iw * k, ih * k);
-  if (Object.values(v).every(n => !n)) return cv;
-  const im = g.getImageData(0, 0, cw, ch), d = im.data, src = v.shp ? new Uint8ClampedArray(d) : null;
-  const ex = 2 ** (v.exp / 100), co = v.con >= 0 ? 1 + v.con / 80 : 1 + v.con / 140, sa = 1 + v.sat / 100, tm = v.tmp * .36, fd = v.fade / 100 * .28, sh = v.shp / 100 * .9, vg = v.vig / 100 * .75, gr = v.grn / 100 * 44;
-  let seed = 7;
-  for (let y = 0, i = 0; y < ch; y++) for (let x = 0; x < cw; x++, i += 4) {
-    let r = d[i], G = d[i + 1], b = d[i + 2];
-    if (src && x && y && x < cw - 1 && y < ch - 1) {
-      const e = o => (src[i + o] * 4 - src[i + o - 4] - src[i + o + 4] - src[i + o - cw * 4] - src[i + o + cw * 4]) * sh * .5;
-      r += e(0); G += e(1); b += e(2);
-    }
-    r = (r * ex - 128) * co + 128 + tm; G = (G * ex - 128) * co + 128 + tm * .15; b = (b * ex - 128) * co + 128 - tm;
-    const l = r * .299 + G * .587 + b * .114;
-    r = l + (r - l) * sa; G = l + (G - l) * sa; b = l + (b - l) * sa;
-    if (fd) { r += (150 - r) * fd; G += (145 - G) * fd; b += (140 - b) * fd; }
-    if (vg) { const dx = x / cw - .5, dy = y / ch - .5, q = 1 - vg * Math.max(0, (dx * dx + dy * dy) * 2 - .12); r *= q; G *= q; b *= q; }
-    if (gr) { seed = (seed * 16807) % 2147483647; const n = (seed / 2147483647 - .5) * gr; r += n; G += n; b += n; }
-    d[i] = r; d[i + 1] = G; d[i + 2] = b;
-  }
-  g.putImageData(im, 0, 0);
-  return cv;
-}
-const newEdit = () => ({ preset: 'none', v: { ...ZERO }, crop: { ratio: 'free', rot: 0, flip: false, ang: 0, z: 1, ox: 0, oy: 0 } });
-// ค่าเฉลี่ยของรูป: ความสว่าง การกระจาย ความอุ่น ความสด
-function photoStats(cv) {
-  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, st = Math.max(4, Math.round(d.length / 80000) * 4);
-  let n = 0, L = 0, L2 = 0, w = 0, s = 0;
-  for (let i = 0; i < d.length; i += st) { const r = d[i], g = d[i + 1], b = d[i + 2], l = r * .299 + g * .587 + b * .114; n++; L += l; L2 += l * l; w += r - b; s += Math.max(r, g, b) - Math.min(r, g, b); }
-  L /= n; return { L, sd: Math.sqrt(Math.max(0, L2 / n - L * L)), warm: w / n, sat: s / n };
-}
-// ปรับอัตโนมัติจากค่าเฉลี่ย ไม่ใช้ AI และไม่ส่งรูปออกนอกเครื่อง
-function autoTone(cv) {
-  const { L, sd, warm, sat } = photoStats(cv), R = (v, a, b) => Math.round(clamp(v, a, b));
-  return { ...ZERO, exp: R(Math.log2(125 / Math.max(L, 20)) * 55, -30, 40), con: R((58 - sd) * .6, -10, 25), tmp: R((12 - warm) * .25, -14, 14), sat: R((62 - sat) * .3, -8, 16), shp: 10 };
-}
 const loadImg = src => new Promise((ok, no) => {
   const i = new Image(), u = src instanceof Blob ? URL.createObjectURL(src) : src;
   i.onload = () => { if (u !== src) URL.revokeObjectURL(u); ok(i); };
