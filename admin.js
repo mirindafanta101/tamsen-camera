@@ -37,11 +37,8 @@ $('#file').onchange = async e => {
 // จุดที่จะต่อ AI จริง: ส่งรูปไปวิเคราะห์ แล้วคืนค่าหน้าตาเดียวกันนี้
 // ตอนนี้: โทนสีคำนวณจากรูปจริง ส่วนท่า ตำแหน่ง และองศาเป็นค่าตั้งต้น ไม่ได้มาจากการวิเคราะห์
 function draftFrom(cv) {
-  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
-  let n = 0, L = 0, L2 = 0, w = 0, s = 0;
-  for (let i = 0; i < d.length; i += 64) { const [r, g, b] = [d[i], d[i + 1], d[i + 2]], l = r * .299 + g * .587 + b * .114; n++; L += l; L2 += l * l; w += r - b; s += Math.max(r, g, b) - Math.min(r, g, b); }
-  L /= n; const sd = Math.sqrt(L2 / n - L * L), R = (v, m) => Math.round(clamp(v, -m, m));
-  const tone = { ...ZERO, exp: R((L - 120) * .3, 30), con: R((sd - 55) * .7, 30), tmp: R(w / n * .5 - 5, 40), sat: R((s / n - 60) * .5, 35) };
+  const { L, sd, warm, sat } = photoStats(cv), R = (v, m) => Math.round(clamp(v, -m, m));
+  const tone = { ...ZERO, exp: R((L - 120) * .3, 30), con: R((sd - 55) * .7, 30), tmp: R(warm * .5 - 5, 40), sat: R((sat - 60) * .5, 35) };
   return { name: '', cat: CATS[1], pose: 'stand', x: 50, y: 20, h: 70, pitch: 0, flip: false, preset: 'tone', tone, tip: '' };
 }
 

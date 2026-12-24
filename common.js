@@ -14,7 +14,11 @@ const PATHS = {
   trash: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13', down: 'M12 4v11M7 11l5 5 5-5M5 20h14', share: 'M12 15V4M8 8l4-4 4 4M6 12H5v8h14v-8h-1',
   sliders: 'M4 7h8M18 7h2M4 17h2M12 17h8M15 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM9 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', undo: 'M9 14L4 9l5-5M4 9h10a5.500 5.500 0 0 1 0 11h-3',
   redo: 'M15 14l5-5-5-5M20 9H10a5.500 5.500 0 0 0 0 11h3', compare: 'M12 3v18M9 6H4v12h5M15 6h5v12h-5', blend: 'M12 13a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM8 20a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zM16 20a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9z',
-  crop: 'M7 2v15h15M2 7h15v15', plus: 'M12 5v14M5 12h14',
+  crop: 'M7 2v15h15M2 7h15v15', next: 'M9 5l7 7-7 7',
+  wand: 'M4 20L15 9M13 7l4 4M18 3v4M16 5h4M7 4v3M5.500 5.500h3M19 14v3M17.500 15.500h3', exp: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M5 19l1.500-1.500M17.500 6.500L19 5',
+  con: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 3v18M12 8h7.500M12 12h9M12 16h7.500', tmp: 'M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0zM12 9v8', sat: 'M12 3q7 8 7 12a7 7 0 0 1-14 0q0-4 7-12z',
+  fade: 'M4 6h16M4 10h12M4 14h8M4 18h4', shp: 'M12 4l9 16H3zM12 4v16', vig: 'M4 5h16v14H4zM12 16a5 4 0 1 0 0-8 5 4 0 0 0 0 8z', grn: 'M6 6h.01M12 5h.01M18 7h.01M8 11h.01M15 11h.01M5 16h.01M11 17h.01M18 16h.01M13 21h.01',
+  reset: 'M4 12a8 8 0 1 0 3-6L4 8M4 3v5h5', save: 'M6 3h12v18l-6-5-6 5z', zoom: 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13zM15.500 15.500L21 21M8 10.500h5M10.500 8v5', level: 'M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4', plus: 'M12 5v14M5 12h14',
 };
 const icon = (n, c = '') => `<svg class="ico ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n]}"/></svg>`;
 const paintIcons = r => $$('[data-i]', r).forEach(e => { e.insertAdjacentHTML('afterbegin', icon(e.dataset.i)); e.removeAttribute('data-i'); });
@@ -187,18 +191,24 @@ async function ensureSeed() {
 const ORDER = (a, b) => b.at - a.at;
 
 /* ---------- ประมวลผลภาพ (ทำในเครื่องทั้งหมด) ---------- */
-function renderPhoto(img, edit, max) {
-  const v = edit.v, c = edit.crop, iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
-  const turned = c.rot % 180 !== 0;
-  let w = turned ? ih : iw, h = turned ? iw : ih;
+// กรอบครอปในพิกเซลของรูปจริง และระยะที่เลื่อนได้ (mx,my) จากกึ่งกลาง
+function cropBox(img, c) {
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, turned = c.rot % 180 !== 0, W = turned ? ih : iw, H = turned ? iw : ih;
+  let w = W, h = H;
   if (c.ratio !== 'free') {
     const r = 300 / RATIOS[c.ratio];
     if (w / h > r) w = h * r; else h = w / r;
   }
+  w /= c.z || 1; h /= c.z || 1;
+  return { iw, ih, w, h, mx: (W - w) / 2, my: (H - h) / 2 };
+}
+function renderPhoto(img, edit, max) {
+  const v = edit.v, c = edit.crop, { iw, ih, w, h, mx, my } = cropBox(img, c);
   const k = Math.min(1, max / Math.max(w, h)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
   const g = cv.getContext('2d', { willReadFrequently: true }), a = c.ang * Math.PI / 180, s = Math.abs(Math.sin(a)), z = Math.cos(a) + Math.max(ch / cw, cw / ch) * s;
-  g.translate(cw / 2, ch / 2); g.rotate(a); g.scale(c.flip ? -z : z, z); g.rotate(c.rot * Math.PI / 180);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, cw, ch);
+  g.translate(cw / 2, ch / 2); g.rotate(a); g.scale(c.flip ? -z : z, z); g.translate(-(c.ox || 0) * mx * k, -(c.oy || 0) * my * k); g.rotate(c.rot * Math.PI / 180);
   g.drawImage(img, -iw * k / 2, -ih * k / 2, iw * k, ih * k);
   if (Object.values(v).every(n => !n)) return cv;
   const im = g.getImageData(0, 0, cw, ch), d = im.data, src = v.shp ? new Uint8ClampedArray(d) : null;
@@ -221,7 +231,19 @@ function renderPhoto(img, edit, max) {
   g.putImageData(im, 0, 0);
   return cv;
 }
-const newEdit = () => ({ preset: 'none', v: { ...ZERO }, crop: { ratio: 'free', rot: 0, flip: false, ang: 0 } });
+const newEdit = () => ({ preset: 'none', v: { ...ZERO }, crop: { ratio: 'free', rot: 0, flip: false, ang: 0, z: 1, ox: 0, oy: 0 } });
+// ค่าเฉลี่ยของรูป: ความสว่าง การกระจาย ความอุ่น ความสด
+function photoStats(cv) {
+  const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, st = Math.max(4, Math.round(d.length / 80000) * 4);
+  let n = 0, L = 0, L2 = 0, w = 0, s = 0;
+  for (let i = 0; i < d.length; i += st) { const r = d[i], g = d[i + 1], b = d[i + 2], l = r * .299 + g * .587 + b * .114; n++; L += l; L2 += l * l; w += r - b; s += Math.max(r, g, b) - Math.min(r, g, b); }
+  L /= n; return { L, sd: Math.sqrt(Math.max(0, L2 / n - L * L)), warm: w / n, sat: s / n };
+}
+// ปรับอัตโนมัติจากค่าเฉลี่ย ไม่ใช้ AI และไม่ส่งรูปออกนอกเครื่อง
+function autoTone(cv) {
+  const { L, sd, warm, sat } = photoStats(cv), R = (v, a, b) => Math.round(clamp(v, a, b));
+  return { ...ZERO, exp: R(Math.log2(125 / Math.max(L, 20)) * 55, -30, 40), con: R((58 - sd) * .6, -10, 25), tmp: R((12 - warm) * .25, -14, 14), sat: R((62 - sat) * .3, -8, 16), shp: 10 };
+}
 const loadImg = src => new Promise((ok, no) => {
   const i = new Image(), u = src instanceof Blob ? URL.createObjectURL(src) : src;
   i.onload = () => { if (u !== src) URL.revokeObjectURL(u); ok(i); };

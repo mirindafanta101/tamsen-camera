@@ -11,15 +11,17 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="app">
 <main id="phone">
 
   <section id="v-home" class="view" aria-labelledby="h-home">
     <header class="top"><h1 id="h-home" tabindex="-1">วันนี้ถ่ายแนวไหน</h1></header>
-    <nav id="cats" class="chips scroll" aria-label="แนวภาพ"></nav>
-    <div class="body"><div id="lead"></div><div id="cards"></div></div>
+    <nav id="cats" class="cats scroll" aria-label="แนวภาพ"></nav>
+    <div class="body"><div id="lead" class="scroll" role="region" aria-label="แบบแนะนำวันนี้"></div>
+      <button class="pickrow" data-pick><i data-i="photos"></i><span><b>แต่งรูปจากมือถือ</b>เลือกรูปที่มีอยู่แล้วมาแต่งได้เลย</span><i data-i="next"></i></button>
+      <h2 id="allT"></h2><div id="cards"></div></div>
   </section>
 
   <section id="v-cam" class="view dark" aria-labelledby="h-cam" hidden>
@@ -59,7 +61,7 @@
   </section>
 
   <section id="v-gal" class="view" aria-labelledby="h-gal" hidden>
-    <header class="top"><h1 id="h-gal" tabindex="-1">คลังภาพ</h1><button class="btn" id="selBtn">เลือก</button></header>
+    <header class="top"><h1 id="h-gal" tabindex="-1">คลังภาพ</h1><div class="row"><button class="btn" id="selBtn">เลือก</button><button class="btn main" data-pick data-i="plus">เพิ่มรูป</button></div></header>
     <nav id="filters" class="chips scroll" aria-label="กรองภาพ"></nav>
     <div class="body"><div id="grid"></div></div>
     <div id="selBar" class="bar acts" hidden><b id="selN" role="status"></b><button class="tool" id="selSave" data-i="down"><span>บันทึก</span></button><button class="tool" id="selShare" data-i="share"><span>แชร์</span></button><button class="tool danger" id="selDel" data-i="trash"><span>ลบ</span></button></div>
@@ -67,22 +69,24 @@
 
   <section id="v-photo" class="view dark" aria-labelledby="phInfo" hidden>
     <div class="bar"><button class="tool" id="phBack" data-i="back"><span>คลังภาพ</span></button><h1 id="phInfo" tabindex="-1"></h1><button class="tool" id="phFav" data-i="heart" aria-pressed="false"><span>โปรด</span></button></div>
-    <div class="pic"><img id="phImg" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="ภาพที่ถ่าย"></div>
-    <div class="bar acts"><button class="tool" id="phDel" data-i="trash"><span>ลบ</span></button><button class="tool" id="phSave" data-i="down"><span>บันทึก</span></button><button class="tool" id="phShare" data-i="share"><span>แชร์</span></button><button class="btn main" id="phEdit" data-i="sliders"><span>แต่งภาพ</span></button></div>
+    <div class="pic" id="phPic"><img id="phImg" draggable="false" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" alt="ภาพที่เปิดดู"><button class="nav" id="phPrev" aria-label="ภาพก่อนหน้า" data-i="back"></button><button class="nav" id="phNext" aria-label="ภาพถัดไป" data-i="next"></button></div>
+    <div class="bar acts"><button class="tool" id="phDel" data-i="trash"><span>ลบ</span></button><button class="tool" id="phShare" data-i="share"><span>แชร์</span></button><button class="btn" id="phSave" data-i="down"><span>ลงเครื่อง</span></button><button class="btn main" id="phEdit" data-i="sliders"><span>แต่งภาพ</span></button></div>
   </section>
 
   <section id="v-edit" class="view dark" aria-labelledby="h-edit" hidden>
     <h1 id="h-edit" class="sr" tabindex="-1">แต่งภาพ</h1>
     <div class="bar"><button class="tool" id="edBack" data-i="close"><span>ปิด</span></button><button class="tool" id="undo" data-i="undo"><span>ย้อนกลับ</span></button><button class="tool" id="redo" data-i="redo"><span>ทำซ้ำ</span></button><button class="tool" id="cmp" data-i="compare" aria-label="กดค้างเพื่อดูก่อนแต่ง"><span>ค้างดูเดิม</span></button><button class="btn main" id="edSave">บันทึก</button></div>
-    <div class="pic"><canvas id="edCv" role="img" aria-label="ภาพที่กำลังแต่ง"></canvas></div>
+    <div class="pic"><canvas id="edCv" role="img" aria-label="ภาพที่กำลังแต่ง" aria-describedby="edHint"></canvas><span id="looking" hidden>ก่อนแต่ง</span></div>
+    <p id="edHint"></p>
     <div id="panel"></div>
     <nav id="edTabs" class="tabs" aria-label="เครื่องมือแต่งภาพ"><button data-t="preset" id="tab-preset" data-i="blend"><span>แบบร่าง</span></button><button data-t="adj" id="tab-adj" data-i="sliders"><span>ปรับเอง</span></button><button data-t="crop" id="tab-crop" data-i="crop"><span>ครอป</span></button></nav>
   </section>
 
   <nav id="tabs" class="tabs" aria-label="เมนูหลัก"><button data-v="home" id="nav-home" data-i="grid"><span>ตัวอย่าง</span></button><button data-v="cam" id="nav-cam" aria-label="เปิดกล้อง"><i data-i="camera"></i></button><button data-v="gal" id="nav-gal" data-i="photos"><span>คลังภาพ</span></button></nav>
 </main>
+<input type="file" id="pick" class="sr" accept="image/*" multiple tabindex="-1" aria-label="เลือกรูปจากมือถือ">
 <dialog id="sheet" aria-labelledby="shName"></dialog>
-<script src="common.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="common.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
