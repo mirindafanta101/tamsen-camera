@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Charm:wght@700&family=Chonburi&family=Itim&display=swap">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body class="app">
 <main id="phone">
@@ -37,12 +37,18 @@
     <div id="stage">
       <div id="finder">
         <video id="video" playsinline muted autoplay></video>
-        <canvas id="sim" hidden></canvas>
+        <canvas id="sim" hidden></canvas><canvas id="dof" hidden></canvas>
         <svg id="overlay" aria-hidden="true"></svg>
         <svg id="level" viewBox="0 0 300 40" aria-hidden="true"><path class="fix" d="M0 20H56M244 20H300"/><path class="mov" d="M70 20H230"/></svg>
         <div id="gauge" aria-hidden="true"><i id="gTarget"></i><b id="gNow"></b></div>
         <p id="hint"><i data-i="check"></i><span></span></p>
         <span id="simTag" hidden>กล้องจำลอง</span>
+        <div id="fbox" aria-hidden="true" hidden><i id="fsun" data-i="exp"></i></div>
+        <div id="lensBar" hidden>
+          <div id="evRow" class="lens"><label for="ev">แสง</label><input type="range" id="ev" min="-2" max="2" step=".1" value="0"><output for="ev" id="evOut"></output><button id="evAuto">อัตโนมัติ</button></div>
+          <div id="porRow" hidden><div class="lens"><label for="porAmt">ความเบลอ</label><input type="range" id="porAmt" min="10" max="100" value="55"></div><div class="lens"><label for="porSize">ส่วนที่ชัด</label><input type="range" id="porSize" min="-70" max="100" value="0"></div></div>
+        </div>
+        <div id="lens"><button id="evBtn" data-i="exp" aria-expanded="false" aria-controls="lensBar"><span>แสง</span></button><button id="porBtn" data-i="bok" aria-pressed="false"><span>หลังเบลอ</span></button></div>
         <div id="zoom" role="group" aria-label="ซูม"></div>
         <div id="count" hidden></div><div id="flash"></div>
       </div>
@@ -87,10 +93,11 @@
 <input type="file" id="pick" class="sr" accept="image/*" multiple tabindex="-1" aria-label="เลือกรูปจากมือถือ">
 <input type="file" id="pickLook" class="sr" multiple tabindex="-1" aria-label="เลือกไฟล์พรีเซ็ต">
 <dialog id="sheet" aria-labelledby="shName"></dialog>
-<script src="common.js?v=13"></script>
-<script src="engine.js?v=13"></script>
-<script src="looks.js?v=13"></script>
-<script src="editor.js?v=13"></script>
-<script src="app.js?v=13"></script>
+<script src="common.js?v=16"></script>
+<script src="engine.js?v=16"></script>
+<script src="looks.js?v=16"></script>
+<script src="editor.js?v=16"></script>
+<script src="lens.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>

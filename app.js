@@ -64,8 +64,8 @@ let stream = null, facing = 'environment', simOn = false, simImg = null, zoom = 
 const V = $('#video'), S = $('#sim');
 async function startCam() {
   const run = ++camRun;
-  stopStream();
-  drawGuide(); listenTilt();
+  stopStream(); resetLens();
+  drawGuide(); listenTilt(); drawDof();
   try {
     if (!navigator.mediaDevices?.getUserMedia) throw 0;
     const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } } });
@@ -80,7 +80,7 @@ async function startCam() {
   applyZoom();
 }
 function stopStream() { stream?.getTracks().forEach(t => t.stop()); stream = null; V.srcObject = null; $('#torchBtn').hidden = true; $('#torchBtn').setAttribute('aria-pressed', false); }
-function stopCam() { camRun++; stopStream(); }
+function stopCam() { camRun++; stopStream(); clearTimeout(dofT); }
 function setSim(on) { simOn = on; V.hidden = on; S.hidden = !on; $('#simTag').hidden = !on; if (on) paintSim(); }
 async function paintSim() {
   if (!cur) return;
@@ -90,7 +90,7 @@ async function paintSim() {
   S.getContext('2d').drawImage(im, 0, 0, 1200, H * 4);
 }
 function applyZoom() {
-  $('#zoom').innerHTML = [1, 2, 3].map(z => `<button data-z="${z}" aria-label="ซูม ${z} เท่า" aria-pressed="${z === zoom}">${z}x</button>`).join('');
+  $('#zoom').innerHTML = [1, 2, 3].map(z => { const on = Math.round(zoom) === z || z === 3 && zoom > 3; return `<button data-z="${z}" aria-label="ซูม ${z} เท่า" aria-pressed="${on}">${on ? +zoom.toFixed(1) : z}x</button>`; }).join('');
   V.style.transform = `scale(${(facing === 'user' ? -1 : 1) * zoom},${zoom})`;
   S.style.transform = `scale(${zoom})`;
 }
@@ -107,7 +107,7 @@ function drawGuide() {
   $('#overlay').innerHTML = guideSVG(cur, H);
   $('#ratioBtn span').textContent = cur.ratio; $('#ratioBtn').setAttribute('aria-label', 'สัดส่วนภาพ ' + cur.ratio);
   $('#strip').innerHTML = tpls.filter(t => t.cat === cur.cat).map(t => `<button data-id="${esc(t.id)}" aria-label="${esc(t.name)}${t.id === cur.id ? ' แตะเพื่อดูภาพใหญ่' : ''}" aria-pressed="${t.id === cur.id}">${tplSVG(t)}${t.id === cur.id ? icon('ratio') : ''}</button>`).join('');
-  fit(); drawTilt();
+  fit(); drawTilt(); mask = null;
   if (simOn) paintSim();
 }
 $('#strip').onclick = e => { const b = e.target.closest('button'); if (b && b.dataset.id === cur.id) openSheet(cur, true); else if (b) { cur = { ...tpls.find(t => t.id === b.dataset.id) }; drawGuide(); toast(cur.name); } };
@@ -120,7 +120,7 @@ $('#guideBtn').onclick = e => { const off = $('#finder').classList.toggle('off')
 $('#timerBtn').onclick = e => { timer = { 0: 3, 3: 10, 10: 0 }[timer]; const s = timer ? timer + ' วิ' : 'ปิด'; $('span', e.currentTarget).textContent = s; e.currentTarget.setAttribute('aria-label', 'ตั้งเวลาถ่าย: ' + s); };
 $('#torchBtn').onclick = async e => {
   const b = e.currentTarget, on = b.getAttribute('aria-pressed') !== 'true';
-  try { await stream.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] }); b.setAttribute('aria-pressed', on); } catch { toast('เครื่องนี้เปิดไฟแฟลชไม่ได้'); }
+  try { await setCtl({ torch: on }); b.setAttribute('aria-pressed', on); } catch { toast('เครื่องนี้เปิดไฟแฟลชไม่ได้'); }
 };
 $('#zoom').onclick = e => { const b = e.target.closest('button'); if (b) { zoom = +b.dataset.z; applyZoom(); $(`#zoom [data-z="${zoom}"]`).focus(); } };
 
@@ -183,8 +183,10 @@ async function snap() {
   const g = cv.getContext('2d');
   if (!simOn && facing === 'user') { g.translate(cv.width, 0); g.scale(-1, 1); }
   g.drawImage(src, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, cv.width, cv.height);
+  const lit = soften(), done = Math.abs(lit) > .04 ? renderPhoto(cv, { ...newEdit(), v: { ...ZERO, exp: lit * 100 } }, 1e5) : cv, edit = por ? { ...newEdit(), ...subject(), v: { ...ZERO, bok: porAmt } } : null;
   const f = $('#flash'); f.classList.remove('go'); void f.offsetWidth; f.classList.add('go');
-  const p = { id: crypto.randomUUID(), at: Date.now(), blob: await toBlob(cv), thumb: thumbOf(cv), tpl: cur.name, cat: cur.cat, preset: cur.preset, tone: cur.tone || null, fav: false, edit: null, out: null };
+  const p = { id: crypto.randomUUID(), at: Date.now(), blob: await toBlob(done), thumb: '', tpl: cur.name, cat: cur.cat, preset: cur.preset, tone: cur.tone || null, fav: false, edit, out: null, por: !!edit };
+  const fin = edit ? renderPhoto(done, edit, 1e5) : done; if (edit) p.out = await toBlob(fin); p.thumb = thumbOf(fin); // หลังเบลอเก็บเป็นค่าที่ปรับ ต้นฉบับยังชัดทั้งภาพ
   await DB.put('photo', p);
   fly(p.thumb); setLast(p.thumb);
   toast('เก็บเข้าคลังแล้ว');
@@ -207,7 +209,7 @@ function thumbOf(cv) {
 }
 
 /* ---------- คลังภาพ ---------- */
-const FILTERS = { all: ['ทั้งหมด', () => true], raw: ['ยังไม่แต่ง', p => !p.edit], done: ['แต่งแล้ว', p => p.edit], phone: ['จากมือถือ', p => p.src === 'phone'], fav: ['ภาพโปรด', p => p.fav] };
+const FILTERS = { all: ['ทั้งหมด', () => true], raw: ['ยังไม่แต่ง', p => !p.edit || p.por], done: ['แต่งแล้ว', p => p.edit && !p.por], phone: ['จากมือถือ', p => p.src === 'phone'], fav: ['ภาพโปรด', p => p.fav] };
 let filter = 'all', picking = false, picked = new Set(), photos = [];
 const dayName = at => {
   const d = new Date(at).setHours(0, 0, 0, 0), n = Math.round((new Date().setHours(0, 0, 0, 0) - d) / 864e5);
@@ -221,7 +223,7 @@ async function drawGal() {
     const k = p.cat + ' · ' + dayName(p.at);
     groups.set(k, [...groups.get(k) || [], p]);
   }
-  $('#grid').innerHTML = [...groups].map(([k, l]) => `<h2>${esc(k)}</h2><div class="grid">${l.map(p => `<button data-id="${p.id}" aria-label="ภาพ ${esc(p.tpl)}${p.edit ? ' แต่งแล้ว' : ''}${p.fav ? ' ภาพโปรด' : ''}" ${picking ? `aria-pressed="${picked.has(p.id)}"` : ''}><img src="${p.thumb}" alt="" loading="lazy">${picking ? `<span class="tick">${icon('check')}</span>` : ''}${p.fav ? icon('heart', 'fav') : ''}${p.edit ? '<span class="tag">แต่งแล้ว</span>' : ''}</button>`).join('')}</div>`).join('')
+  $('#grid').innerHTML = [...groups].map(([k, l]) => `<h2>${esc(k)}</h2><div class="grid">${l.map(p => `<button data-id="${p.id}" aria-label="ภาพ ${esc(p.tpl)}${p.edit ? p.por ? ' หลังเบลอ' : ' แต่งแล้ว' : ''}${p.fav ? ' ภาพโปรด' : ''}" ${picking ? `aria-pressed="${picked.has(p.id)}"` : ''}><img src="${p.thumb}" alt="" loading="lazy">${picking ? `<span class="tick">${icon('check')}</span>` : ''}${p.fav ? icon('heart', 'fav') : ''}${p.edit ? `<span class="tag">${p.por ? 'หลังเบลอ' : 'แต่งแล้ว'}</span>` : ''}</button>`).join('')}</div>`).join('')
     || `<div class="empty">${ART}${photos.length ? '<b>ไม่มีภาพในกลุ่มนี้</b>ลองดูที่ "ทั้งหมด"' : '<b>ยังไม่มีภาพ</b>ถ่ายแล้วภาพจะเก็บที่นี่ทันที หรือเลือกรูปที่มีอยู่ในมือถือมาแต่งก็ได้<div class="row"><button class="btn main" id="goCam">เปิดกล้อง</button><button class="btn" data-pick>เลือกรูปจากมือถือ</button></div>'}</div>`;
   if ($('#goCam')) $('#goCam').onclick = () => show('cam');
   $('#selBtn').textContent = picking ? 'เสร็จ' : 'เลือก'; $('#selBtn').hidden = !photos.length;
@@ -293,7 +295,7 @@ async function openPhoto(id) {
   $('#phImg').src = phUrl;
   $('#phInfo').textContent = `${ph.tpl} · ${dayName(ph.at)} ${new Date(ph.at).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })}`;
   $('#phFav').setAttribute('aria-pressed', ph.fav);
-  $('#phEdit span').textContent = ph.edit ? 'แต่งต่อ' : 'แต่งภาพ';
+  $('#phEdit span').textContent = ph.edit && !ph.por ? 'แต่งต่อ' : 'แต่งภาพ';
   $('#phEdit').classList.toggle('main', !ph.edit); $('#phSave').classList.toggle('main', !!ph.edit); // แต่งแล้ว งานถัดไปคือบันทึก
   $('#phShare').hidden = !navigator.canShare;
   $('#phPrev').disabled = !near(-1); $('#phNext').disabled = !near(1);

@@ -131,7 +131,7 @@ function panelAdj() {
   } else {
     const g = GROUPS.find(x => x[0] === adjG)[2]; if (!g.some(s => s[0] === adj)) adj = g[0][0];
     const [k, n, a, b] = g.find(s => s[0] === adj); key = k; d = dial('s-adj', n, v[k], a, b);
-    html = (adjG === 'light' ? knob('id="auto"', 'wand', 'อัตโนมัติ') : '') + g.map(s => knob(`data-k="${s[0]}"`, s[0], s[1], { on: s[0] === k, val: ['sth', 'hth'].includes(s[0]) ? 0 : v[s[0]] })).join('');
+    html = (adjG === 'light' ? knob('id="auto"', 'wand', 'อัตโนมัติ') : '') + g.map(s => knob(`data-k="${s[0]}"`, s[0], s[1], { on: s[0] === k, val: ['sth', 'hth'].includes(s[0]) ? 0 : v[s[0]] })).join('') + (['bok', 'bks'].includes(k) ? '<hr>' + knob('id="fshP"', 'body', 'ทรงคน', { on: ed.fsh?.k === 'p' }) + knob('id="fshR"', 'bks', 'วงกลม', { on: ed.fsh?.k !== 'p' }) : '');
   }
   const P = put(top + d + `<div class="knobs scroll">${html}<hr>${knob('id="keep"', 'save', 'เก็บเป็นแบบ')}${knob('id="zero"', 'reset', 'ล้างกลุ่มนี้')}</div>`, 'adj' + adjG);
   if (['sth', 'hth'].includes(key)) $('#s-adj').style.setProperty('--hue', hueTrack), $('#s-adj').classList.add('hue');
@@ -141,6 +141,7 @@ function panelAdj() {
     const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
     if (s.k) adj = s.k; else if (s.h) hc = s.h; else if (s.m) hm = s.m; else if (s.c) cch = s.c; else if (s.i) cpt = +s.i;
     else if (b.id === 'auto') { ed.v = { ...autoTone(small), ...kept() }; ed.preset = 'none'; ed.lut = null; commit(); toast('ปรับแสงและสีให้แล้ว แก้ต่อได้'); }
+    else if (b.id === 'fshP' || b.id === 'fshR') { ed.fsh = b.id === 'fshP' ? { k: 'p', s: .09 } : null; if (!ed.v.bok) ed.v.bok = 50; commit(); }
     else if (b.id === 'zero') { const ks = adjG === 'hsl' ? HSLM.flatMap(m => HUES.map(h => m[0] + '_' + h[0])) : adjG === 'curve' ? CHANS.flatMap(c => CURVE_X.map((_, i) => 'c' + c[0] + i)) : GROUPS.find(g => g[0] === adjG)[2].map(x => x[0]); ks.forEach(k => ed.v[k] = 0); commit(); }
     else if (b.id === 'keep') {
       if (same(ed.v, ZERO)) return toast('ปรับค่าก่อน แล้วค่อยเก็บเป็นแบบของคุณ');
@@ -317,7 +318,7 @@ $('#edSave').onclick = async e => {
     const plain = bare(ed) === bare(newEdit()); if (ed.txt.length) await loadFonts(ed.txt);
     const cv = renderPhoto(img, ed, 4096), out = plain ? null : await toBlob(cv);
     if (!plain && !out) throw new Error('แปลงรูปไม่ได้');
-    ph.edit = plain ? null : copy(ed); ph.out = out; ph.thumb = thumbOf(cv);
+    ph.edit = plain ? null : copy(ed); ph.por = false; ph.out = out; ph.thumb = thumbOf(cv);
     await DB.put('photo', ph); refreshLast(); toast(plain ? 'ใช้ภาพต้นฉบับ' : 'บันทึกในคลังแล้ว ต้นฉบับยังอยู่'); retMem.clear(); await openPhoto(ph.id);
   } catch (e) { toast(e?.name === 'QuotaExceededError' ? 'พื้นที่เต็ม ลบภาพเก่าแล้วลองใหม่' : 'บันทึกไม่สำเร็จ ลองอีกครั้ง'); }
   b.disabled = false; b.textContent = 'บันทึก';

@@ -18,7 +18,7 @@ const SKIN = [['skn', 'ผิวเนียน', 0, 100], ['wtn', 'ผิวก
 const SLIDERS = [...GROUPS.flatMap(g => g[2] || []), ...SKIN];
 const ZERO = Object.fromEntries([...SLIDERS.map(s => s[0]), 'lut', ...HSLM.flatMap(m => HUES.map(h => m[0] + '_' + h[0])), ...CHANS.flatMap(c => CURVE_X.map((_, i) => 'c' + c[0] + i))].map(k => [k, 0]));
 const KEEP = ['skn', 'wtn', 'rsy', 'bok', 'bks', 'lek', 'dst']; // ของเฉพาะรูป เปลี่ยนแบบร่างแล้วไม่หาย
-const newEdit = () => ({ preset: 'none', v: { ...ZERO }, lut: null, crop: { ratio: 'free', rot: 0, flip: false, ang: 0, z: 1, ox: 0, oy: 0 }, ret: [], wrp: [], txt: [], frm: 'none', foc: [.5, .45] });
+const newEdit = () => ({ preset: 'none', v: { ...ZERO }, lut: null, crop: { ratio: 'free', rot: 0, flip: false, ang: 0, z: 1, ox: 0, oy: 0 }, ret: [], wrp: [], txt: [], frm: 'none', foc: [.5, .45], fsh: null });
 const fullEdit = e => { const n = newEdit(); return { ...n, ...e, v: { ...n.v, ...e?.v }, crop: { ...n.crop, ...e?.crop } }; }; // งานเก่าไม่มีค่าใหม่ ให้เติมค่าเริ่มต้น
 
 /* ---------- สี ---------- */
@@ -116,14 +116,26 @@ function soft(cv, rad) {
   g.putImageData(im, 0, 0); return s;
 }
 
+/* ความเบลอของแต่ละจุด 0 = ชัด 1 = เบลอเต็มที่  fsh.k 'p' = ทรงหัวกับไหล่, 'r' = วงกลม, null = งานรุ่นเก่า */
+const bokR = a => .004 + a / 100 * .022;
+function sharpAt(e, W, H) {
+  const big = Math.max(W, H), fx = e.foc[0], fy = e.foc[1], sh = e.fsh, k = 1 + e.v.bks / 100 * .7, s = sh ? sh.s * k : 0, inn = !sh ? .2 + e.v.bks / 100 * .16 : s, edge = !sh ? .22 : sh.k === 'p' ? s * .7 + .02 : .12;
+  return (x, y) => {
+    const dx = ((x + .5) / W - fx) * W / big, dy = ((y + .5) / H - fy) * H / big; let d;
+    if (sh?.k === 'p') { const q = clamp((dy / s - .7) / 1.7, 0, 1), body = dy > s * .3 ? Math.abs(dx) - s * (.75 + 2 * q * q * (3 - 2 * q)) : 9; d = Math.min(Math.hypot(dx, dy * .8) - s * 1.2, body); }
+    else d = Math.hypot(dx, dy) - inn;
+    const t = clamp(d / edge, 0, 1); return t * t * (3 - 2 * t);
+  };
+}
+
 /* ---------- พิกเซล: ทำทีละแถบ เพื่อไม่ให้มือถือแรมเต็มตอนบันทึกภาพใหญ่ ---------- */
 function pixels(cv, e, n) {
   const v = e.v, W = cv.width, H = cv.height, g = cx2(cv), big = Math.max(W, H);
   const color = COLOR.some(k => v[k] && !['sth', 'hth'].includes(k) && (k !== 'lut' || LUTS.has(e.lut)));
   const skin = v.skn || v.wtn || v.rsy;
   if (!color && !skin && !v.nr && !v.clr && !v.shp && !v.vig && !v.grn && !v.glw && !v.bok) return;
-  const L = color ? bakeLut(v, e.lut, n) : null, A = v.skn || v.nr ? soft(cv, big * .008) : null, B = v.clr || v.glw ? soft(cv, big * .03) : null, C = v.bok ? soft(cv, big * (.004 + v.bok / 100 * .022)) : null;
-  const sh = v.shp / 100 * .9, vg = v.vig / 100 * .75, gr = v.grn / 100 * 44, sk = v.skn / 100 * .92, wt = v.wtn / 100 * .3, rs = v.rsy / 100, nr = v.nr / 100 * .9, cl = v.clr / 100 * .75, gl = v.glw / 100 * .6, inn = .2 + v.bks / 100 * .16, fx = e.foc[0], fy = e.foc[1];
+  const L = color ? bakeLut(v, e.lut, n) : null, A = v.skn || v.nr ? soft(cv, big * .008) : null, B = v.clr || v.glw ? soft(cv, big * .03) : null, C = v.bok ? soft(cv, big * bokR(v.bok)) : null, sharp = C && sharpAt(e, W, H);
+  const sh = v.shp / 100 * .9, vg = v.vig / 100 * .75, gr = v.grn / 100 * 44, sk = v.skn / 100 * .92, wt = v.wtn / 100 * .3, rs = v.rsy / 100, nr = v.nr / 100 * .9, cl = v.clr / 100 * .75, gl = v.glw / 100 * .6;
   const ST = 256, tmp = mkCv(W, ST), tg = cx2(tmp); tg.imageSmoothingQuality = 'high';
   const strip = (s, y, h) => { if (!s) return null; tg.clearRect(0, 0, W, ST); tg.drawImage(s, 0, -y, W, H); return tg.getImageData(0, 0, W, h).data; };
   const I = new Int32Array(256), F = new Float32Array(256); if (L) for (let i = 0; i < 256; i++) { const x = i * (L.n - 1) / 255; I[i] = Math.min(L.n - 2, x | 0); F[i] = x - I[i]; }
@@ -148,7 +160,7 @@ function pixels(cv, e, n) {
           if (m) { const w = wt * m; r += (250 - r) * w * .8; G += (246 - G) * w; b += (244 - b) * w * 1.1; r += rs * m * 9; G -= rs * m * 5; b += rs * m * 5; }
         }
         if (cl) { const l = r * .299 + G * .587 + b * .114, q = (l - (b2[i] * .299 + b2[i + 1] * .587 + b2[i + 2] * .114)) * cl * Math.max(0, 1 - Math.abs(l - 128) / 170); r += q; G += q; b += q; }
-        if (c2) { const dx = ((x + .5) / W - fx) * W / big, dy = ((yy + .5) / H - fy) * H / big; let t = clamp((Math.sqrt(dx * dx + dy * dy) - inn) / .22, 0, 1); t = t * t * (3 - 2 * t); r += (c2[i] - r) * t; G += (c2[i + 1] - G) * t; b += (c2[i + 2] - b) * t; }
+        if (c2) { const t = sharp(x, yy); r += (c2[i] - r) * t; G += (c2[i + 1] - G) * t; b += (c2[i + 2] - b) * t; }
         if (gl) { r = 255 - (255 - r) * (1 - b2[i] / 255 * gl); G = 255 - (255 - G) * (1 - b2[i + 1] / 255 * gl); b = 255 - (255 - b) * (1 - b2[i + 2] / 255 * gl); }
         if (L) {
           const R = r < 0 ? 0 : r > 255 ? 255 : r + .5 | 0, S = G < 0 ? 0 : G > 255 ? 255 : G + .5 | 0, T = b < 0 ? 0 : b > 255 ? 255 : b + .5 | 0, p = I[R] * X + I[S] * Y + I[T] * Z, f = F[R], u = F[S], w = F[T];
